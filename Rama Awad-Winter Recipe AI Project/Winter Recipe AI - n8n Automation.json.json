@@ -1,0 +1,178 @@
+{
+  "name": "Winter Recipe AI - Save Recipes to Google Sheets",
+  "nodes": [
+    {
+      "parameters": {
+        "httpMethod": "POST",
+        "path": "winter-recipe-saved",
+        "options": {}
+      },
+      "id": "ccab6754-46e1-424e-83e8-6b47b40dee17",
+      "name": "New Saved Recipe",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 2.1,
+      "position": [
+        0,
+        0
+      ],
+      "webhookId": "29a2a2b7-eff1-44f0-94be-d25046dc1959"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "recipe-name",
+              "name": "Recipe Name",
+              "type": "string",
+              "value": "={{ ($json.body.name || $json.body.recipeName || \"\").toString().trim() }}"
+            },
+            {
+              "id": "ingredients",
+              "name": "Ingredients",
+              "type": "string",
+              "value": "={{ Array.isArray($json.body.ingredients) ? $json.body.ingredients.join(\", \") : ($json.body.ingredients || \"\") }}"
+            },
+            {
+              "id": "cooking-time",
+              "name": "Cooking Time",
+              "type": "string",
+              "value": "={{ ($json.body.cookingTime ?? $json.body.cooking_time ?? \"\").toString() }}"
+            },
+            {
+              "id": "date",
+              "name": "Date",
+              "type": "string",
+              "value": "={{ $json.body.date ? $json.body.date : $now.toFormat(\"yyyy-MM-dd\") }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "9a1bf2a3-96ff-4391-aa44-1840bae2be80",
+      "name": "Process Recipe Data",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.5,
+      "position": [
+        224,
+        0
+      ]
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "https://docs.google.com/spreadsheets/d/12gmN-clmr-T_iTUqI0vXp6HbjQwgVt6GDN46UBAkpgk/edit?gid=0#gid=0",
+          "mode": "url"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "الورقة1",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "autoMapInputData",
+          "value": {},
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Recipe Name",
+              "displayName": "Recipe Name",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Ingredients",
+              "displayName": "Ingredients",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Cooking Time",
+              "displayName": "Cooking Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "id": "b909b889-b46a-4fa9-b9c9-e7195d94b2f8",
+      "name": "Add Recipe to Sheet",
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        448,
+        0
+      ],
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "KsU2SnljEKoXufGB",
+          "name": "Google Sheets account"
+        }
+      }
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "New Saved Recipe": {
+      "main": [
+        [
+          {
+            "node": "Process Recipe Data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Process Recipe Data": {
+      "main": [
+        [
+          {
+            "node": "Add Recipe to Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": true,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate"
+  },
+  "versionId": "159c0c4f-40dd-45a9-aa3e-a9b5f7dddc8b",
+  "meta": {
+    "instanceId": "df1394e23eae1de09347ac1ab4b09677458c2203152cea1fa6b51c6d9358a816"
+  },
+  "nodeGroups": [],
+  "id": "XTCT1J37CfxNCz4P",
+  "tags": []
+}
